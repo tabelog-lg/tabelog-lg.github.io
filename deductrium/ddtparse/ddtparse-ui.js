@@ -41,22 +41,22 @@ function clearMessages() {
     infoMsg.style.display = 'none';
 }
 
-/* ========== 证明 / 排列表 选项 ========== */
+/* ========== 证明 / 排列表 / 规则搜索 选项 ========== */
 
-const DEFAULT_CUSTOM_RULES    = true;   // 在证明项中加入自定义推理规则
-const DEFAULT_CONTENT_DISPLAY = true;   // 在排列表中加入定理内容显示
-const DEFAULT_DEPENDENT_RULES = false;   // 在证明项中加入依赖推理规则
+const DEFAULT_CUSTOM_RULES     = true;   // 在证明项中加入自定义推理规则
+const DEFAULT_CONTENT_DISPLAY  = true;   // 在排列表中加入定理内容显示
+const DEFAULT_SIMPLIFY_DISPLAY = false;  // 搜索依赖推理规则时是否简化显示（默认不简化）
 
 const ProofOptionIds = {
-    customRules:    'chkCustomRules',
-    contentDisplay: 'chkContentDisplay',
-    dependentRules: 'chkDependentRules'
+    customRules:     'chkCustomRules',
+    contentDisplay:  'chkContentDisplay',
+    simplifyDisplay: 'chkSimplifyDisplay'
 };
 
 const proofOptions = {
-    customRules:    DEFAULT_CUSTOM_RULES,
-    contentDisplay: DEFAULT_CONTENT_DISPLAY,
-    dependentRules: DEFAULT_DEPENDENT_RULES
+    customRules:     DEFAULT_CUSTOM_RULES,
+    contentDisplay:  DEFAULT_CONTENT_DISPLAY,
+    simplifyDisplay: DEFAULT_SIMPLIFY_DISPLAY
 };
 
 function initProofOptions() {

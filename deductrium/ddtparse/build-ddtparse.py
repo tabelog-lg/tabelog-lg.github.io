@@ -12,11 +12,11 @@
 
 本脚本就是「自动打包」这一步：读取当前版 HTML，自动按其中的 link/script
 顺序内联所有本地 CSS 与 JS，去掉站点壳层（顶栏 / 面包屑 / site.js），输出
-``history/ddtparse_v6.1.html``。
+``history/ddtparse_v6.2.html``。
 
 用法（在仓库任意位置执行均可）
 --------------------------------
-    python3 deductrium/ddtparse/build-ddtparse.py                  # 生成 / 更新 v6.1 历史单文件
+    python3 deductrium/ddtparse/build-ddtparse.py                  # 生成 / 更新 v6.2 历史单文件
     python3 deductrium/ddtparse/build-ddtparse.py --version v7     # 以后发新版：生成 history/ddtparse_v7.html
     python3 deductrium/ddtparse/build-ddtparse.py --check          # 只检查产物是否最新，不写文件
 
@@ -53,7 +53,7 @@ def read(path):
 
 def out_path(version):
     if not re.fullmatch(r'v[0-9]+(?:\.[0-9]+)*', version):
-        raise ValueError(f'版本号格式应为 v6 / v6.1 / v7 这类：{version!r}')
+        raise ValueError(f'版本号格式应为 v6 / v6.1 / v6.2 / v7 这类：{version!r}')
     return os.path.join(HISTORY_DIR, f'ddtparse_{version}.html')
 
 
@@ -155,7 +155,7 @@ def build():
 
 def main():
     ap = argparse.ArgumentParser(description='把当前版 ddtparse 打包成历史单 HTML 文件')
-    ap.add_argument('--version', default='v6.1', help='版本号，决定输出文件名（默认 v6.1）')
+    ap.add_argument('--version', default='v6.2', help='版本号，决定输出文件名（默认 v6.2）')
     ap.add_argument('--check', action='store_true', help='只检查产物是否最新，不写文件')
     args = ap.parse_args()
 

@@ -334,12 +334,6 @@ function convertTheorem(name, sequent, tag, steps) {
     // 输出首行：名字 + 内容（去掉原来的 tag 部分）
     let output = `${name} ${sequent}\n`;
 
-    // 可选：依赖推理规则
-    if (isProofOptionEnabled('dependentRules')) {
-        const deps = getDependentRules(steps);
-        output += `[依赖：${deps.join(', ')}]\n`;
-    }
-
     let left = '';
     if (sequent.includes('⊢')) {
         left = sequent.split('⊢')[0];

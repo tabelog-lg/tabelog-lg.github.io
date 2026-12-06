@@ -208,6 +208,13 @@ function getSearchCandidates() {
 // 原子推理规则：THEOREM_CONTENT_DICT 中的规则，以及 processUnknownRules 聚合出的类别名
 const ATOMIC_EXTRA_RULES = new Set(['natop', 'dZn', 'dZop']);
 
+// natop / dZn / dZop 的显示名（简化显示时改用中文名）
+const AUTO_CALC_DISPLAY = {
+    natop: '自然数自动计算',
+    dZn:   '整数定义',
+    dZop:  '整数自动计算'
+};
+
 function isAtomicRule(name) {
     return Object.prototype.hasOwnProperty.call(THEOREM_CONTENT_DICT, name)
         || ATOMIC_EXTRA_RULES.has(name);
@@ -360,55 +367,66 @@ function searchRuleAction() {
             return;
         }
 
+        // 是否简化显示（默认不简化）
+        const simplify = isProofOptionEnabled('simplifyDisplay');
+
         // 递归收集依赖闭包（包含 name 自身）
         const closure = computeRuleDependencyClosure(name, rules);
 
-        // 分类替换：只要闭包中出现某分类的任意规则，就合并为该分类名
+        // 分类替换：仅在简化显示时，只要闭包中出现某分类的任意规则，就合并为该分类名
+        // 注意：getDependentRules 已把「不在排列表中的原子」聚合为 natop / dZn / dZop，
+        // 因此闭包中出现的这三个名字就是自动计算类
         const triggeredCategories = new Set();
-        const remainingRules = new Set();
+        const autoCalcRules = new Set();  // natop / dZn / dZop（自动计算类）
+        const knownRules    = new Set();  // 属于排列表的规则，逐个显示
+        const unknownRules  = [];         // 不在排列表中的其余项
 
         for (const r of closure) {
-            const cat = RULE_CATEGORY_MAP.get(r);
+            if (Object.prototype.hasOwnProperty.call(AUTO_CALC_DISPLAY, r)) {
+                autoCalcRules.add(r);
+                continue;
+            }
+            const cat = simplify ? RULE_CATEGORY_MAP.get(r) : null;
             if (cat) {
                 triggeredCategories.add(cat);
+                continue;
+            }
+            if (orderIndex.has(r)) {
+                knownRules.add(r);
             } else {
-                remainingRules.add(r);
+                unknownRules.push(r);
             }
         }
 
-        // 分类名按 CATEGORY_ORDER 排在最前
+        // natop / dZn / dZop 始终排在最前面（固定顺序 natop → dZn → dZop）：
+        // 简化显示时用中文名，不简化时保留原名
+        const autoCalcLines = ['natop', 'dZn', 'dZop']
+            .filter(r => autoCalcRules.has(r))
+            .map(r => simplify ? AUTO_CALC_DISPLAY[r] : r);
+
+        // 其余不在排列表中的项：过一遍 processUnknownRules 后去掉 "#" 前缀
+        const remainingUnknown = processUnknownRules(unknownRules)
+            .map(r => r.replace(/^#/, ''));
+
+        // 分类名按 CATEGORY_ORDER 排列，紧跟在自动计算类之后
         const sortedCategories = CATEGORY_ORDER.filter(c => triggeredCategories.has(c));
 
-        // 剩余规则：属于排列表的按排列顺序（orderIndex 升序）；
-        // 不属于排列表的（如 natop、dZn、dZop、#xxx）按名称排序放在最后
-        const remainingInOrder = [];
-        const remainingNotInOrder = [];
-        for (const r of remainingRules) {
-            if (orderIndex.has(r)) {
-                remainingInOrder.push(r);
-            } else {
-                remainingNotInOrder.push(r);
-            }
-        }
-        remainingInOrder.sort((a, b) => orderIndex.get(a) - orderIndex.get(b));
-        remainingNotInOrder.sort((a, b) => a.localeCompare(b));
+        // 属于排列表的规则：按排列顺序（orderIndex 升序）
+        const knownLines = Array.from(knownRules)
+            .sort((a, b) => orderIndex.get(a) - orderIndex.get(b));
 
-        // 聚合名改为中文显示
-        const displayName = (r) => {
-            if (r === 'natop') return '自然数自动计算';
-            if (r === 'dZn')   return '整数定义';
-            if (r === 'dZop')  return '整数自动计算';
-            return r;
-        };
+        // 其余未知项按名称排序放在最后
+        remainingUnknown.sort((a, b) => a.localeCompare(b));
 
         const outputLines = [
+            ...autoCalcLines,
             ...sortedCategories,
-            ...remainingInOrder.map(displayName),
-            ...remainingNotInOrder.map(displayName),
+            ...knownLines,
+            ...remainingUnknown,
         ];
 
         proofTextarea.value = outputLines.join('\n');
-        showInfo(`已搜索规则 ${name}，简化后共 ${outputLines.length} 项`);
+        showInfo(`已搜索规则 ${name}，${simplify ? '简化后' : ''}共 ${outputLines.length} 项`);
     } catch (e) {
         proofTextarea.value = '';
         showError('搜索失败：' + e.message);

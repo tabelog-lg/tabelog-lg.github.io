@@ -232,10 +232,6 @@
                     <input type="checkbox" id="chkContentDisplay" checked>
                     <span>在排列表中加入定理内容显示</span>
                 </label>
-                <label class="checkbox-item" title="编码/提取证明项时，显示该推理规则依赖的推理规则">
-                    <input type="checkbox" id="chkDependentRules" checked>
-                    <span>在证明项中加入依赖推理规则</span>
-                </label>
             </div>
         </div>
 
@@ -264,6 +260,10 @@
                 <div id="ruleSearchBox" class="rule-search-box"></div>
             </div>
             <button id="btnSearchRule" class="btn btn-soft">🔍 搜索</button>
+            <label class="checkbox-item" title="搜索依赖推理规则时，把公理 / 定义 / 定理类规则合并显示为「命题逻辑公理与定义」等分类（natop / dZn / dZop 等自动计算类不并入分类，仍单独列出）。默认不简化，显示全部规则。">
+                <input type="checkbox" id="chkSimplifyDisplay">
+                <span>简化显示</span>
+            </label>
         </div>
 
         <!-- 主区域：编码文档 / 解码文本 -->
@@ -323,7 +323,7 @@
 - v5: 增加搜索推理规则并递归搜索依赖推理规则
 - v6: 增加对 Deductrium 2 的支持
 - v6.1: 重构：将单文件脚本拆分为多个模块，功能不变；历史版本由构建脚本自动打包生成
-- 站点调整：当前版本迁至 deductrium/ddtparse/，历史版本独立成页 ddtparse-history.html
+- v6.2: 依赖搜索支持简化显示选项
 -->
 
 </html>
